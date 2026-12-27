@@ -605,10 +605,10 @@
                 self.hovering = true;
                 clearTimeout(timeout);
                 timeout = setTimeout(function () {
+                    // Don't blur the video here: Chrome closes the native
+                    // controls' overflow menu (captions list) on blur, so it
+                    // vanished mid-selection whenever the mouse sat still.
                     self.hovering = false;
-                    // Blur video to prevent focus-related events
-                    var video = document.querySelector("video");
-                    if (video) video.blur();
                 }, duration);
             };
             this.mousemove_listener();

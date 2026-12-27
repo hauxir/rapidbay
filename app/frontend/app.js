@@ -39,8 +39,12 @@
     }
 
     document.addEventListener("mousemove", function () {
-        if (document.activeElement && document.activeElement.tagName !== "INPUT") {
-            document.activeElement.blur();
+        // Skip <video>: Chrome closes the native controls' overflow menu
+        // (captions list) when the video loses focus, so blurring it here
+        // closed the menu as soon as the mouse moved toward an item.
+        var active = document.activeElement;
+        if (active && active.tagName !== "INPUT" && active.tagName !== "VIDEO") {
+            active.blur();
         }
     });
 

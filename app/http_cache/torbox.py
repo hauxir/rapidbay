@@ -71,7 +71,7 @@ def _get_torrent_info(torrent_id: Any) -> Dict[str, Any]:
     result = _get("/torrents/mylist", {"id": torrent_id, "bypass_cache": "true"})
     if not result or not result.get("success") or "data" not in result:
         return {}
-    return result["data"]
+    return result["data"] or {}
 
 
 def get_cached_url(magnet_hash: str, filename: str) -> str | None:
@@ -85,8 +85,9 @@ def get_cached_url(magnet_hash: str, filename: str) -> str | None:
             return None
 
         torrent_info = _get_torrent_info(torrent_id)
-        if not torrent_info or "files" not in torrent_info:
-            log.debug(f"TorBox: No info found for torrent {torrent_id}")
+        # "files" is null while TorBox is still fetching the torrent's metadata.
+        if not torrent_info.get("files"):
+            log.debug(f"TorBox: No files available yet for {magnet_hash}")
             return None
 
         files = torrent_info["files"]
@@ -131,7 +132,8 @@ def get_filelist(magnet_hash: str) -> List[str] | None:
             return None
 
         torrent_info = _get_torrent_info(torrent_id)
-        if not torrent_info or "files" not in torrent_info:
+        # Null while TorBox is still fetching metadata: "not cached", not an error.
+        if not torrent_info.get("files"):
             return None
 
         files = torrent_info["files"]

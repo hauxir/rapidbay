@@ -112,7 +112,7 @@ def prioritize_files(h: libtorrent.torrent_handle, priorities: List[int], timeou
 
 def get_hash(magnet_link: str) -> str:
     if not magnet_link.startswith("magnet:?xt=urn:btih:"):
-        raise Exception("Invalid magnet link")
+        raise ValueError("Invalid magnet link")
     return magnet_link[
         magnet_link.find("btih:") + 5 : magnet_link.find("&")
         if "&" in magnet_link
